@@ -1,0 +1,2241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Дешифратор меню | Языковые уловки в ресторанном меню</title>
+  <style>
+    :root {
+      interpolate-size: allow-keywords;
+      --bg: #f7f3eb;
+      --bg-card: #ffffff;
+      --bg-soft: #f2ece1;
+      --text: #1a1512;
+      --muted: #575049;
+      --accent: #c2410c;
+      --accent-dark: #9a3412;
+      --accent-soft: #fef3c7;
+      --accent-ink: #92400e;
+      --border: #e6dfd3;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --blue: #2563eb;
+      --amber: #d97706;
+      --purple: #7c3aed;
+      --radius: 16px;
+      --radius-lg: 24px;
+      --shadow-sm: 0 2px 10px rgba(26, 21, 18, 0.04);
+      --shadow-md: 0 12px 30px rgba(26, 21, 18, 0.08);
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --serif: Georgia, "Times New Roman", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(194, 65, 12, 0.07) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Полоса прогресса чтения */
+    .read-progress {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 3px;
+      z-index: 60;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .read-progress-bar {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--amber));
+      transform-origin: left center;
+      transform: scaleX(var(--scroll-p, 0));
+    }
+
+    @supports (animation-timeline: scroll()) {
+      .read-progress-bar {
+        transform: scaleX(0);
+        animation: grow-progress linear both;
+        animation-timeline: scroll(root);
+      }
+      @keyframes grow-progress {
+        to {
+          transform: scaleX(1);
+        }
+      }
+    }
+
+    /* Шапка */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(247, 243, 235, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    header.scrolled {
+      box-shadow: 0 6px 24px rgba(26, 21, 18, 0.06);
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .nav-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .logo span strong {
+      color: var(--accent);
+    }
+
+    .nav-toggle {
+      display: none;
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    nav a:hover,
+    nav a.active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    @media (max-width: 780px) {
+      .nav-toggle {
+        display: inline-flex;
+      }
+      nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+      nav.open {
+        display: flex;
+      }
+      .nav-wrap {
+        flex-wrap: wrap;
+      }
+      nav a {
+        border-radius: 10px;
+        padding: 10px 14px;
+      }
+    }
+
+    /* Основной контейнер */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+
+    section {
+      margin-bottom: 64px;
+      scroll-margin-top: 84px;
+    }
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .sec-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .sec-title {
+      font-size: clamp(1.4rem, 2.8vw, 1.85rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .sec-sub {
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin-top: 6px;
+      max-width: 700px;
+    }
+
+    /* Анимация появления блоков при прокрутке (opt-in по reduced-motion) */
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .reveal.in-view {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Главный экран (Hero) */
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #fffaf2 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(24px, 4vw, 44px);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 56px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 3.8vw, 2.65rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 16px;
+    }
+
+    .hero-text {
+      color: var(--muted);
+      font-size: 1.03rem;
+      margin-bottom: 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 11px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .btn:active {
+        transform: scale(0.98);
+      }
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .hero-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .fact-pill {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .fact-pill strong {
+      color: var(--text);
+    }
+
+    /* Демо-карточка в Hero */
+    .demo-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .demo-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .demo-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-soft);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--bg-card);
+      color: var(--accent-dark);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .demo-body {
+      min-height: 128px;
+      padding: 16px;
+      border-radius: 14px;
+      background: #fffcf6;
+      border: 1px dashed #d6cab8;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .demo-quote {
+      font-family: var(--serif);
+      font-size: 1.18rem;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .demo-note {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .demo-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .demo-counter {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Раздел 1: 5 языковых приёмов */
+    .tricks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .trick-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .trick-card:hover {
+      border-color: #d4b996;
+      box-shadow: var(--shadow-md);
+    }
+
+    .trick-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .trick-card h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .trick-card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .trick-examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .chip {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Раздел 2: Дешифратор блюд */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .filter-btn.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #ffffff;
+    }
+
+    .decoder-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .decoded-count {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .dish-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .dish-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .dish-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .dish-card.decoded {
+      border-color: #eab308;
+    }
+
+    .dish-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .dish-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .dish-price {
+      font-weight: 800;
+      color: var(--accent);
+      font-size: 0.96rem;
+      white-space: nowrap;
+    }
+
+    .dish-price.no-price {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .dish-name {
+      font-weight: 800;
+      font-size: 1.08rem;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+
+    .dish-desc {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .trick {
+      border-radius: 5px;
+      padding: 1px 4px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .dish-card.decoded .trick {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-weight: 700;
+    }
+
+    /* Плавное раскрытие блока правды через intrinsic size (block-size: 0 -> auto) */
+    .truth-panel {
+      block-size: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: block-size 0.35s ease, opacity 0.28s ease;
+    }
+
+    .dish-card.decoded .truth-panel {
+      block-size: auto;
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .truth-panel {
+        transition: none;
+      }
+    }
+
+    .truth-box {
+      background: var(--bg-soft);
+      border-left: 3px solid var(--green);
+      padding: 13px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: grid;
+      gap: 7px;
+    }
+
+    .truth-box strong {
+      color: var(--text);
+    }
+
+    /* Раздел 3: Статистика и интерактивные графики */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .kpi-label {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .charts-layout {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .charts-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Вкладки (Tabs) по правилам modern-web-guidance */
+    .tablist {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2px;
+      margin-bottom: 18px;
+      scrollbar-width: thin;
+    }
+
+    [role="tab"] {
+      position: relative;
+      flex: none;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 10px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.2s ease;
+    }
+
+    [role="tab"]:hover {
+      color: var(--text);
+    }
+
+    [role="tab"][aria-selected="true"] {
+      color: var(--accent-dark);
+    }
+
+    [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 8px 0 8px;
+      border-block-end: 3px solid var(--accent);
+    }
+
+    .donut-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .donut-wrap {
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 560px) {
+      .donut-wrap {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    .donut-stage {
+      position: relative;
+      width: 200px;
+      height: 200px;
+    }
+
+    .donut-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .donut-seg {
+      fill: none;
+      stroke-width: 28;
+      cursor: pointer;
+      transform-origin: 100px 100px;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .donut-seg {
+        transition: opacity 0.15s ease;
+      }
+    }
+
+    .donut-seg.active {
+      transform: scale(1.045);
+    }
+
+    .donut-seg.dim {
+      opacity: 0.45;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      padding: 28px;
+    }
+
+    .donut-pct {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .donut-ppl {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .legend {
+      display: grid;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .legend-item.active,
+    .legend-item:hover {
+      border-color: var(--accent);
+      background: #fff8eb;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-val {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* Столбчатый график (Вопрос 3) */
+    .bars-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .bar-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      border: 1px solid transparent;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .bar-item:hover {
+      border-color: var(--accent);
+      background: #fff8eb;
+    }
+
+    .bar-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .bar-track {
+      height: 11px;
+      background: #e5ddd0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: var(--w, 0%);
+      background: linear-gradient(90deg, var(--accent), var(--amber));
+      transform-origin: left center;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .bar-fill {
+        transform: scaleX(0);
+        transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .bars-list.in-view .bar-fill {
+        transform: scaleX(1);
+      }
+    }
+
+    .conclusion-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 0.9rem;
+    }
+
+    /* Раздел 4: Мини-тест */
+    .quiz-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(20px, 3.5vw, 32px);
+      box-shadow: var(--shadow-sm);
+      max-width: 840px;
+    }
+
+    .quiz-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .step-pill {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      transition: background-color 0.25s ease;
+    }
+
+    .step-pill.current {
+      background: var(--accent);
+    }
+
+    .step-pill.ok {
+      background: var(--green);
+    }
+
+    .step-pill.bad {
+      background: var(--red);
+    }
+
+    .quiz-q {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 18px;
+      line-height: 1.35;
+    }
+
+    .quiz-opts {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #fff8eb;
+    }
+
+    .opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .opt-btn.wrong {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .quiz-feedback {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      border-left: 3px solid var(--accent);
+      font-size: 0.93rem;
+      margin-bottom: 16px;
+    }
+
+    .quiz-result-grid {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .score-ring {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      flex-shrink: 0;
+    }
+
+    .score-ring svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .score-center {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+
+    .quiz-summary {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .summary-row {
+      font-size: 0.88rem;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-soft);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Раздел 5: Словарь */
+    .dict-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .search-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 38px 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: var(--bg-soft);
+      color: var(--muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: none;
+      font-weight: 700;
+    }
+
+    .clear-btn.show {
+      display: grid;
+      place-items: center;
+    }
+
+    .dict-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 14px;
+    }
+
+    .dict-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .dict-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dict-word {
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .dict-lang {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--muted);
+    }
+
+    .dict-trans {
+      font-size: 0.86rem;
+      color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    .dict-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Кнопка Наверх */
+    .to-top {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 35;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .to-top.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .to-top:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    footer strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="read-progress" aria-hidden="true">
+    <div class="read-progress-bar" id="progressBar"></div>
+  </div>
+
+  <header id="siteHeader">
+    <div class="nav-wrap">
+      <a href="#top" class="logo">
+        <span class="logo-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+        </span>
+        <span>Дешифратор<strong>Меню</strong></span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Открыть меню">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </button>
+
+      <nav id="mainNav" aria-label="Разделы сайта">
+        <a href="#tricks">Приёмы</a>
+        <a href="#decoder">Дешифратор</a>
+        <a href="#stats">Опрос</a>
+        <a href="#quiz">Мини-тест</a>
+        <a href="#dictionary">Словарь</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <section class="hero reveal">
+      <div>
+        <div class="badge">Индивидуальный проект • 9 «В» класс • БОУ г. Омска «СОШ №63»</div>
+        <h1>Как читать ресторанное меню и не переплачивать за красивые слова</h1>
+        <p class="hero-text">
+          В кафе и сервисах доставки еды на наш выбор влияет не только состав, но и текст.
+          На этом сайте можно расшифровать реальные описания блюд, узнать 5 главных языковых приёмов,
+          изучить результаты опроса школьников, пройти мини-тест и запомнить популярные иностранные слова из меню.
+        </p>
+        <div class="hero-actions">
+          <a href="#decoder" class="btn btn-primary">Открыть дешифратор</a>
+          <a href="#quiz" class="btn">Пройти мини-тест</a>
+        </div>
+        <div class="hero-facts">
+          <div class="fact-pill tabular"><strong>56</strong> участников опроса (8-10 классы)</div>
+          <div class="fact-pill tabular"><strong>10</strong> меню кафе и доставок</div>
+          <div class="fact-pill tabular"><strong>Более 30</strong> примеров уловок</div>
+        </div>
+      </div>
+
+      <div class="demo-card" aria-label="Интерактивный пример перевода меню">
+        <div class="demo-top">
+          <span class="demo-label">Меню-переводчик</span>
+          <div class="mode-switch" role="group" aria-label="Режим показа">
+            <button type="button" class="mode-btn active" id="modeRestBtn">Язык ресторана</button>
+            <button type="button" class="mode-btn" id="modePlainBtn">Обычный язык</button>
+          </div>
+        </div>
+        <div class="demo-body">
+          <div class="demo-quote" id="demoQuote"></div>
+          <div class="demo-note" id="demoNote"></div>
+        </div>
+        <div class="demo-footer">
+          <span class="demo-counter tabular" id="demoCounter">Пример 1 из 4</span>
+          <button type="button" class="btn" id="nextDemoBtn">Следующий пример</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Раздел 1: 5 языковых приёмов -->
+    <section id="tricks" class="reveal">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Теория из проекта</div>
+          <h2 class="sec-title">1. Пять главных языковых приёмов в меню</h2>
+          <p class="sec-sub">По наблюдениям специалистов, гость просматривает страницу меню всего пару минут. За это время решение часто принимается на эмоциях, и рестораны используют проверенные группы слов.</p>
+        </div>
+      </div>
+      <div class="tricks-grid" id="tricksGrid"></div>
+    </section>
+
+    <!-- Раздел 2: Интерактивный дешифратор блюд -->
+    <section id="decoder" class="reveal">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Практический анализ</div>
+          <h2 class="sec-title">2. Интерактивное меню «Нажми и узнай правду»</h2>
+          <p class="sec-sub">Выберите категорию уловки и нажмите на кнопку под блюдом, чтобы подсветить маркетинговые слова и увидеть обычный состав.</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-group" id="dishFilters" role="group" aria-label="Фильтр блюд по категориям">
+          <button type="button" class="filter-btn active" data-cat="all">Все блюда (9)</button>
+          <button type="button" class="filter-btn" data-cat="embellish">Приукрашивание (3)</button>
+          <button type="button" class="filter-btn" data-cat="anglicisms">Англицизмы (3)</button>
+          <button type="button" class="filter-btn" data-cat="cooking_geo">Готовка и география (3)</button>
+        </div>
+        <div class="decoder-controls">
+          <span class="decoded-count tabular" id="decodedCounter">Расшифровано: 0 из 9</span>
+          <button type="button" class="btn" id="toggleAllDishes">Расшифровать все</button>
+        </div>
+      </div>
+
+      <div class="dish-grid" id="dishGrid"></div>
+    </section>
+
+    <!-- Раздел 3: Результаты опроса -->
+    <section id="stats" class="reveal">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Социологический опрос</div>
+          <h2 class="sec-title">3. Результаты опроса школьников</h2>
+          <p class="sec-sub">В анонимном опросе приняли участие 56 учащихся 8-10 классов в возрасте 14-16 лет (БОУ г. Омска «СОШ №63»).</p>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi-card">
+          <div class="kpi-num tabular" data-target="82">82%</div>
+          <div class="kpi-sub tabular">46 из 56 чел.</div>
+          <div class="kpi-label">выбрали более красивое описание обычной жареной картошки</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num tabular" data-target="71">71%</div>
+          <div class="kpi-sub tabular">40 из 56 чел.</div>
+          <div class="kpi-label">понимают английские и иностранные слова в меню не полностью</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num tabular" data-target="68">68%</div>
+          <div class="kpi-sub tabular">38 из 56 чел.</div>
+          <div class="kpi-label">сталкивались с тем, что реальное блюдо оказалось проще описания</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num tabular" data-target="57">57%</div>
+          <div class="kpi-sub tabular">32 из 56 чел.</div>
+          <div class="kpi-label">всегда внимательно читают подробные описания блюд</div>
+        </div>
+      </div>
+
+      <div class="charts-layout">
+        <div class="panel">
+          <div class="tablist" role="tablist" aria-label="Вопросы анкеты" id="pollTabs">
+            <button type="button" role="tab" id="tab-q1" aria-selected="true" data-q="q1">1. Чтение меню</button>
+            <button type="button" role="tab" id="tab-q2" aria-selected="false" tabindex="-1" data-q="q2">2. Выбор блюда</button>
+            <button type="button" role="tab" id="tab-q4" aria-selected="false" tabindex="-1" data-q="q4">4. Иностранные слова</button>
+            <button type="button" role="tab" id="tab-q5" aria-selected="false" tabindex="-1" data-q="q5">5. Ожидания</button>
+          </div>
+
+          <div role="tabpanel" id="pollPanel" aria-labelledby="tab-q1">
+            <div class="donut-title" id="donutTitle"></div>
+            <div class="donut-wrap">
+              <div class="donut-stage">
+                <svg class="donut-svg" viewBox="0 0 200 200" id="donutSvg" aria-hidden="true"></svg>
+                <div class="donut-center">
+                  <div class="donut-pct tabular" id="donutCenterPct"></div>
+                  <div class="donut-ppl tabular" id="donutCenterPpl"></div>
+                </div>
+              </div>
+              <div class="legend" id="donutLegend"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="donut-title">3. Какие слова вызывают больше доверия и желания заказать?</div>
+          <p style="font-size: 0.86rem; color: var(--muted);">Можно было выбрать несколько вариантов ответа:</p>
+          <div class="bars-list" id="barsList">
+            <div class="bar-item">
+              <div class="bar-top"><span>Вкусные прилагательные («хрустящий», «сочный», «нежный»)</span><span class="tabular">79% (44 чел.)</span></div>
+              <div class="bar-track"><div class="bar-fill" style="--w: 79%"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-top"><span>Слова про уют («домашний», «фермерский»)</span><span class="tabular">61% (34 чел.)</span></div>
+              <div class="bar-track"><div class="bar-fill" style="--w: 61%"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-top"><span>Указание на повара («от шефа», «авторский»)</span><span class="tabular">45% (25 чел.)</span></div>
+              <div class="bar-track"><div class="bar-fill" style="--w: 45%"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-top"><span>Английские слова (crispy, craft, fresh)</span><span class="tabular">38% (21 чел.)</span></div>
+              <div class="bar-track"><div class="bar-fill" style="--w: 38%"></div></div>
+            </div>
+          </div>
+
+          <div class="conclusion-box">
+            <strong>Вывод:</strong> гипотеза проекта полностью подтвердилась. 82% ребят выбрали красивое описание картофеля при одинаковом составе, а 71% не всегда точно понимают иностранные слова в меню.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Раздел 4: Мини-тест -->
+    <section id="quiz" class="reveal">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Проверка знаний</div>
+          <h2 class="sec-title">4. Мини-тест «Попадёшься ли ты на уловки меню?»</h2>
+          <p class="sec-sub">5 коротких вопросов о ресторанных формулировках и английских словах.</p>
+        </div>
+      </div>
+      <div class="quiz-panel" id="quizBox"></div>
+    </section>
+
+    <!-- Раздел 5: Словарь-шпаргалка -->
+    <section id="dictionary" class="reveal">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Полезная шпаргалка</div>
+          <h2 class="sec-title">5. Словарь ресторанных и английских слов</h2>
+          <p class="sec-sub">Популярные иностранные термины из меню кафе и сервисов доставки с произношением и простым переводом.</p>
+        </div>
+      </div>
+
+      <div class="dict-tools">
+        <div class="search-wrap">
+          <input type="text" id="dictSearch" class="search-input" placeholder="Поиск слова (например: craft, bowl, dressing)..." aria-label="Поиск по словарю" />
+          <button type="button" class="clear-btn" id="clearDict" aria-label="Очистить поиск">&times;</button>
+        </div>
+        <div class="filter-group" id="dictFilters" role="group" aria-label="Фильтр словаря по языку">
+          <button type="button" class="filter-btn active" data-lang="all">Все слова (15)</button>
+          <button type="button" class="filter-btn" data-lang="en">Английские (13)</button>
+          <button type="button" class="filter-btn" data-lang="eu">Итал. и франц. (2)</button>
+        </div>
+        <span class="decoded-count tabular" id="dictCount">Показано 15 из 15</span>
+      </div>
+
+      <div class="dict-grid" id="dictGrid"></div>
+    </section>
+  </main>
+
+  <button type="button" class="to-top" id="toTopBtn" aria-label="Вернуться наверх">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 15l-6-6-6 6"></path>
+    </svg>
+  </button>
+
+  <footer>
+    <div><strong>Автор проекта:</strong> Кудрявцев Артём Вячеславович, ученик 9 «В» класса</div>
+    <div><strong>Научный руководитель:</strong> Боровик Инна Геннадиевна, учитель английского языка</div>
+    <div style="margin-top: 6px;">БОУ г. Омска «СОШ №63», 2026 • Автономная веб-версия (работает без интернета)</div>
+  </footer>
+
+  <script>
+    // 1. Полоса прогресса, шапка и кнопка «Наверх»
+    const header = document.getElementById("siteHeader");
+    const toTopBtn = document.getElementById("toTopBtn");
+    const progressBar = document.getElementById("progressBar");
+    const navToggle = document.getElementById("navToggle");
+    const mainNav = document.getElementById("mainNav");
+
+    navToggle.addEventListener("click", () => {
+      const isOpen = mainNav.classList.toggle("open");
+      navToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    mainNav.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => {
+        mainNav.classList.remove("open");
+        navToggle.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    window.addEventListener("scroll", () => {
+      const y = window.scrollY;
+      header.classList.toggle("scrolled", y > 20);
+      toTopBtn.classList.toggle("show", y > 480);
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0;
+      progressBar.style.setProperty("--scroll-p", ratio.toFixed(4));
+    }, { passive: true });
+
+    toTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0 });
+    });
+
+    // Подсветка активного пункта навигации при прокрутке
+    const navLinks = Array.from(mainNav.querySelectorAll("a"));
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const id = entry.target.id;
+        navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === `#${id}`));
+      });
+    }, { rootMargin: "-35% 0px -55% 0px" });
+
+    document.querySelectorAll("main section[id]").forEach(sec => sectionObserver.observe(sec));
+
+    // Плавное появление секций при прокрутке
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal, #barsList").forEach(el => revealObserver.observe(el));
+
+    // 2. Демо-переводчик в Hero (примеры строго из DOCX)
+    const demoPairs = [
+      {
+        rest: "«Золотистый деревенский картофель с ароматными травами»",
+        plain: "«Картофель жареный со специями»",
+        note: "В нашем опросе 82% ребят выбрали первый вариант, хотя блюдо одно и то же."
+      },
+      {
+        rest: "«Нежное филе цыплёнка на подушке из рассыпчатого риса с пряным соусом»",
+        plain: "«Куриная грудка с рисом»",
+        note: "Слова «нежное», «на подушке» и «пряный» делают повседневную еду ценнее."
+      },
+      {
+        rest: "«Гренки из ремесленной чиабатты»",
+        plain: "«Поджаренный хлеб»",
+        note: "Маскировка простых продуктов за красивыми ресторанными словами."
+      },
+      {
+        rest: "«Свежий микс сезонных овощей»",
+        plain: "«Обычный салат из капусты»",
+        note: "Привычный гарнир звучит как особое блюдо."
+      }
+    ];
+
+    let demoIdx = 0;
+    let demoMode = "rest";
+    const demoQuote = document.getElementById("demoQuote");
+    const demoNote = document.getElementById("demoNote");
+    const demoCounter = document.getElementById("demoCounter");
+    const modeRestBtn = document.getElementById("modeRestBtn");
+    const modePlainBtn = document.getElementById("modePlainBtn");
+
+    function renderDemo() {
+      const item = demoPairs[demoIdx];
+      demoQuote.textContent = demoMode === "rest" ? item.rest : item.plain;
+      demoNote.textContent = item.note;
+      demoCounter.textContent = `Пример ${demoIdx + 1} из ${demoPairs.length}`;
+      modeRestBtn.classList.toggle("active", demoMode === "rest");
+      modePlainBtn.classList.toggle("active", demoMode === "plain");
+    }
+
+    modeRestBtn.addEventListener("click", () => { demoMode = "rest"; renderDemo(); });
+    modePlainBtn.addEventListener("click", () => { demoMode = "plain"; renderDemo(); });
+    document.getElementById("nextDemoBtn").addEventListener("click", () => {
+      demoIdx = (demoIdx + 1) % demoPairs.length;
+      renderDemo();
+    });
+    renderDemo();
+
+    // 3. Раздел 1: Пять главных языковых приёмов (строго из главы 1.3 DOCX)
+    const tricksTheory = [
+      {
+        title: "Вкусные и образные прилагательные",
+        desc: "Действуют на органы чувств и помогают мысленно почувствовать вкус и запах еды еще до подачи.",
+        examples: ["хрустящая корочка", "ароматный бульон", "нежный сливочный крем", "пряный соус", "сочная котлета"]
+      },
+      {
+        title: "Слова про уют и натуральность",
+        desc: "Вызывают доверие и ощущение уюта, но слово «домашний» в меню не проверяется законом.",
+        examples: ["домашний", "деревенский", "фермерский", "натуральный", "ручной работы", "по рецепту бабушки"]
+      },
+      {
+        title: "Географические названия",
+        desc: "Даже если специй в блюде всего щепотка, упоминание известного места делает название солиднее и дороже.",
+        examples: ["итальянские травы", "алтайский мёд", "баварские колбаски", "крымский лук", "бельгийский шоколад"]
+      },
+      {
+        title: "Красивое описание способа готовки",
+        desc: "Вместо простых слов «варёный» или «жареный» создаёт впечатление долгой и тщательной работы повара.",
+        examples: ["томлёный в собственном соку", "запечённый в дровяной печи", "на открытом огне", "глазированный"]
+      },
+      {
+        title: "Маскировка простых продуктов",
+        desc: "Обычные и знакомые продукты прячут за необычными формулировками.",
+        examples: ["гренки из ремесленной чиабатты", "свежий микс сезонных овощей", "авторский соус от шефа"]
+      }
+    ];
+
+    document.getElementById("tricksGrid").innerHTML = tricksTheory.map((t, i) => `
+      <article class="trick-card">
+        <span class="trick-num tabular">${i + 1}</span>
+        <h3>${t.title}</h3>
+        <p>${t.desc}</p>
+        <div class="trick-examples">
+          ${t.examples.map(ex => `<span class="chip">${ex}</span>`).join("")}
+        </div>
+      </article>
+    `).join("");
+
+    // 4. Раздел 2: Дешифратор 9 блюд (6 из HTML + 3 из главы 2.2 DOCX)
+    const dishes = [
+      {
+        id: 1,
+        cat: "embellish",
+        catLabel: "Приукрашивание",
+        name: "Хрустящая брускетта с томатами",
+        price: "390 ₽",
+        htmlDesc: '<span class="trick">Хрустящая брускетта</span> на <span class="trick">ремесленной чиабатте</span> со спелыми <span class="trick">фермерскими томатами</span> и <span class="trick">ароматным</span> базиликом.',
+        truth: "Поджаренный кусок белого хлеба с нарезанными помидорами, зеленью и растительным маслом.",
+        why: "Слова «брускетта», «ремесленный» и «фермерский» превращают обычный бутерброд в ресторанную закуску."
+      },
+      {
+        id: 2,
+        cat: "embellish",
+        catLabel: "Приукрашивание",
+        name: "Нежные сырники из фермерского творога",
+        price: "410 ₽",
+        htmlDesc: '<span class="trick">Нежные домашние</span> сырники из <span class="trick">фермерского</span> творога с <span class="trick">ягодным топингом</span>.',
+        truth: "Стандартные сырники с вареньем или сладким сиропом сверху.",
+        why: "Слова «домашний» и «фермерский» вызывают доверие, хотя проверить происхождение творога гость не может."
+      },
+      {
+        id: 3,
+        cat: "embellish",
+        catLabel: "Приукрашивание",
+        name: "Сочная котлета из мраморной говядины",
+        price: "",
+        htmlDesc: '<span class="trick">Сочная</span> котлета из <span class="trick">мраморной</span> говядины с <span class="trick">авторским соусом от шефа</span>.',
+        truth: "Котлета с соусом, под которым чаще всего скрывается обычная смесь майонеза, кетчупа, горчицы и специй.",
+        why: "Формулировка «авторский соус от шефа» маскирует обычную заправку и повышает ценность блюда."
+      },
+      {
+        id: 4,
+        cat: "anglicisms",
+        catLabel: "Англицизмы",
+        name: "Craft Lemonade (Крафтовый лимонад)",
+        price: "320 ₽",
+        htmlDesc: '<span class="trick">Освежающий крафтовый</span> лимонад <span class="trick">ручной работы</span> с <span class="trick">натуральным</span> ягодным сиропом.',
+        truth: "Газированная вода, обычный сироп, лёд и пара долек лимона или ягод.",
+        why: "Английское слово craft (ручная работа) сразу делает напиток «особенным» и оправдывает цену."
+      },
+      {
+        id: 5,
+        cat: "anglicisms",
+        catLabel: "Англицизмы",
+        name: "Crispy Chicken Burger",
+        price: "490 ₽",
+        htmlDesc: '<span class="trick">Сочное</span> филе цыплёнка <span class="trick">Crispy</span> в <span class="trick">золотистой</span> панировке с <span class="trick">авторским соусом от шефа</span> и салатом <span class="trick">Coleslaw</span>.',
+        truth: "Бургер с жареной курицей в сухарях, салатом из капусты с морковью и соусом из майонеза и кетчупа.",
+        why: "Английские слова crispy и coleslaw звучат моднее, чем «жареная курица» и «капустный салат»."
+      },
+      {
+        id: 6,
+        cat: "anglicisms",
+        catLabel: "Англицизмы",
+        name: "Chicken Bowl с медовым дрессингом",
+        price: "520 ₽",
+        htmlDesc: 'Сбалансированный <span class="trick">Bowl</span> с <span class="trick">томлёным</span> филе курицы, свежими овощами и <span class="trick">медово-горчичным дрессингом</span>.',
+        truth: "Глубокая миска с рисом, тушёной курицей, овощами и обычной салатной заправкой (dressing).",
+        why: "Английские термины bowl (миска) и dressing (заправка) создают образ модного полезного блюда."
+      },
+      {
+        id: 7,
+        cat: "cooking_geo",
+        catLabel: "Готовка и география",
+        name: "Золотистый деревенский картофель",
+        price: "280 ₽",
+        htmlDesc: '<span class="trick">Золотистый деревенский</span> картофель, запечённый с <span class="trick">итальянскими травами</span> и <span class="trick">пряным</span> чесноком.',
+        truth: "Обычный жареный или запечённый картофель дольками со специями.",
+        why: "Образные прилагательные и география («деревенский», «итальянские») усиливают аппетит."
+      },
+      {
+        id: 8,
+        cat: "cooking_geo",
+        catLabel: "Готовка и география",
+        name: "Томлёная свинина (Pulled Pork) в глазури барбекю",
+        price: "",
+        htmlDesc: '<span class="trick">Томлёная</span> свинина (<span class="trick">Pulled Pork</span>) в <span class="trick">глазури</span> барбекю.',
+        truth: "Долго тушёное мягкое мясо, разобранное на волокна, в соусе барбекю.",
+        why: "Слова «томлёная» и pulled pork говорят о долгом тушении и сразу повышают ценность блюда."
+      },
+      {
+        id: 9,
+        cat: "cooking_geo",
+        catLabel: "Готовка и география",
+        name: "Картофель фри с итальянскими травами и трюфельным маслом",
+        price: "",
+        htmlDesc: 'Картофель фри с <span class="trick">итальянскими травами</span> и <span class="trick">трюфельным маслом</span>.',
+        truth: "Обычный картофель фри со специями и буквально парой капель масла.",
+        why: "Упоминание Италии и дорогого трюфеля делает обычный гарнир почти в полтора раза дороже."
+      }
+    ];
+
+    const decodedIds = new Set();
+    let currentDishCat = "all";
+    const dishGrid = document.getElementById("dishGrid");
+    const decodedCounter = document.getElementById("decodedCounter");
+    const toggleAllBtn = document.getElementById("toggleAllDishes");
+
+    function updateDecoderStatus() {
+      decodedCounter.textContent = `Расшифровано: ${decodedIds.size} из ${dishes.length}`;
+      const visibleDishes = dishes.filter(d => currentDishCat === "all" || d.cat === currentDishCat);
+      const allVisibleDecoded = visibleDishes.length > 0 && visibleDishes.every(d => decodedIds.has(d.id));
+      toggleAllBtn.textContent = allVisibleDecoded ? "Скрыть все" : "Расшифровать все";
+    }
+
+    function renderDishes() {
+      const visible = dishes.filter(d => currentDishCat === "all" || d.cat === currentDishCat);
+      dishGrid.innerHTML = "";
+      visible.forEach(d => {
+        const isDecoded = decodedIds.has(d.id);
+        const card = document.createElement("article");
+        card.className = "dish-card" + (isDecoded ? " decoded" : "");
+        const priceHtml = d.price
+          ? `<span class="dish-price tabular">${d.price}</span>`
+          : `<span class="dish-price no-price">Пример из анализа меню</span>`;
+
+        card.innerHTML = `
+          <div>
+            <div class="dish-meta">
+              <span class="dish-tag">${d.catLabel}</span>
+              ${priceHtml}
+            </div>
+            <h3 class="dish-name">${d.name}</h3>
+            <p class="dish-desc">${d.htmlDesc}</p>
+          </div>
+          <div class="truth-panel" id="truth-${d.id}">
+            <div class="truth-box">
+              <div><strong>На самом деле:</strong> ${d.truth}</div>
+              <div><strong>Как работает уловка:</strong> ${d.why}</div>
+            </div>
+          </div>
+          <button type="button" class="btn" aria-expanded="${isDecoded}" aria-controls="truth-${d.id}">
+            ${isDecoded ? "Скрыть расшифровку" : "Расшифровать блюдо"}
+          </button>
+        `;
+
+        const btn = card.querySelector("button");
+        btn.addEventListener("click", () => {
+          const next = !decodedIds.has(d.id);
+          if (next) decodedIds.add(d.id);
+          else decodedIds.delete(d.id);
+          card.classList.toggle("decoded", next);
+          btn.setAttribute("aria-expanded", String(next));
+          btn.textContent = next ? "Скрыть расшифровку" : "Расшифровать блюдо";
+          updateDecoderStatus();
+        });
+
+        dishGrid.appendChild(card);
+      });
+      updateDecoderStatus();
+    }
+
+    document.querySelectorAll("#dishFilters .filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentDishCat = btn.dataset.cat;
+        document.querySelectorAll("#dishFilters .filter-btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderDishes();
+      });
+    });
+
+    toggleAllBtn.addEventListener("click", () => {
+      const visible = dishes.filter(d => currentDishCat === "all" || d.cat === currentDishCat);
+      const allOpen = visible.every(d => decodedIds.has(d.id));
+      visible.forEach(d => {
+        if (allOpen) decodedIds.delete(d.id);
+        else decodedIds.add(d.id);
+      });
+      renderDishes();
+    });
+
+    renderDishes();
+
+    // 5. Раздел 3: Интерактивный кольцевой график опроса (все цифры строго из DOCX)
+    const pollQuestions = {
+      q1: {
+        title: "1. Читаете ли вы подробные описания блюд в меню?",
+        segments: [
+          { label: "Да, всегда читаю", pct: 57, ppl: 32, color: "#c2410c" },
+          { label: "Только если название непонятное", pct: 30, ppl: 17, color: "#d97706" },
+          { label: "Нет, смотрю только название и цену", pct: 13, ppl: 7, color: "#575049" }
+        ]
+      },
+      q2: {
+        title: "2. Какое название звучит аппетитнее? (одно и то же блюдо)",
+        segments: [
+          { label: "«Золотистый деревенский картофель с ароматными травами»", pct: 82, ppl: 46, color: "#c2410c" },
+          { label: "«Картофель жареный со специями»", pct: 18, ppl: 10, color: "#15803d" }
+        ]
+      },
+      q4: {
+        title: "4. Всегда ли вы понимаете английские и иностранные слова в меню?",
+        segments: [
+          { label: "Понимаю примерно или только отдельные слова", pct: 52, ppl: 29, color: "#d97706" },
+          { label: "Да, понимаю почти все", pct: 29, ppl: 16, color: "#15803d" },
+          { label: "Часто не понимаю и стесняюсь спросить", pct: 19, ppl: 11, color: "#b91c1c" }
+        ]
+      },
+      q5: {
+        title: "5. Бывало ли, что реальное блюдо оказывалось проще описания?",
+        segments: [
+          { label: "Да, бывало не раз", pct: 68, ppl: 38, color: "#b91c1c" },
+          { label: "Нет, обычно всё совпадает", pct: 32, ppl: 18, color: "#2563eb" }
+        ]
+      }
+    };
+
+    const donutTitle = document.getElementById("donutTitle");
+    const donutSvg = document.getElementById("donutSvg");
+    const donutCenterPct = document.getElementById("donutCenterPct");
+    const donutCenterPpl = document.getElementById("donutCenterPpl");
+    const donutLegend = document.getElementById("donutLegend");
+    const pollPanel = document.getElementById("pollPanel");
+    const pollTabs = Array.from(document.querySelectorAll('#pollTabs [role="tab"]'));
+
+    let activeSegIdx = 0;
+
+    function highlightSegment(idx) {
+      activeSegIdx = idx;
+      const segs = donutSvg.querySelectorAll(".donut-seg");
+      const items = donutLegend.querySelectorAll(".legend-item");
+      segs.forEach((s, i) => {
+        s.classList.toggle("active", i === idx);
+        s.classList.toggle("dim", i !== idx);
+      });
+      items.forEach((it, i) => it.classList.toggle("active", i === idx));
+
+      const data = pollQuestions[pollTabs.find(t => t.getAttribute("aria-selected") === "true").dataset.q].segments[idx];
+      donutCenterPct.textContent = `${data.pct}%`;
+      donutCenterPpl.textContent = `${data.ppl} из 56 чел.`;
+    }
+
+    function renderPollQuestion(qKey) {
+      const q = pollQuestions[qKey];
+      donutTitle.textContent = q.title;
+      const radius = 72;
+      const circumference = 2 * Math.PI * radius;
+      let offset = 0;
+
+      donutSvg.innerHTML = "";
+      donutLegend.innerHTML = "";
+
+      q.segments.forEach((seg, idx) => {
+        const dash = (seg.pct / 100) * circumference;
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", "100");
+        circle.setAttribute("cy", "100");
+        circle.setAttribute("r", String(radius));
+        circle.setAttribute("stroke", seg.color);
+        circle.setAttribute("stroke-dasharray", `${dash} ${circumference}`);
+        circle.setAttribute("stroke-dashoffset", String(-offset));
+        circle.classList.add("donut-seg");
+        circle.addEventListener("mouseenter", () => highlightSegment(idx));
+        circle.addEventListener("click", () => highlightSegment(idx));
+        donutSvg.appendChild(circle);
+        offset += dash;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "legend-item";
+        btn.innerHTML = `
+          <span class="legend-left">
+            <span class="dot" style="background:${seg.color}"></span>
+            <span>${seg.label}</span>
+          </span>
+          <span class="legend-val tabular">${seg.pct}% (${seg.ppl})</span>
+        `;
+        btn.addEventListener("mouseenter", () => highlightSegment(idx));
+        btn.addEventListener("click", () => highlightSegment(idx));
+        donutLegend.appendChild(btn);
+      });
+
+      highlightSegment(0);
+    }
+
+    function selectPollTab(tab) {
+      pollTabs.forEach(t => {
+        const selected = t === tab;
+        t.setAttribute("aria-selected", String(selected));
+        t.tabIndex = selected ? 0 : -1;
+      });
+      pollPanel.setAttribute("aria-labelledby", tab.id);
+      tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      renderPollQuestion(tab.dataset.q);
+    }
+
+    pollTabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => selectPollTab(tab));
+      tab.addEventListener("keydown", (e) => {
+        let nextIdx = null;
+        if (e.key === "ArrowRight") nextIdx = (idx + 1) % pollTabs.length;
+        else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + pollTabs.length) % pollTabs.length;
+        else if (e.key === "Home") nextIdx = 0;
+        else if (e.key === "End") nextIdx = pollTabs.length - 1;
+        if (nextIdx !== null) {
+          e.preventDefault();
+          pollTabs[nextIdx].focus();
+          selectPollTab(pollTabs[nextIdx]);
+        }
+      });
+    });
+
+    renderPollQuestion("q1");
+
+    // 6. Раздел 4: Мини-тест (строго из Deshifrator_menu.html)
+    const quizData = [
+      {
+        q: "Что на самом деле означает слово «Coleslaw» (коулслоу) в меню бургерной?",
+        opts: [
+          "Дорогой сырный соус из Франции",
+          "Обычный салат из свежей капусты и моркови с заправкой",
+          "Особый способ прожарки мяса"
+        ],
+        ans: 1,
+        exp: "Coleslaw это классический капустно-морковный салат с соусом. Английское название просто делает его солиднее."
+      },
+      {
+        q: "Какое слово в меню рестораны могут писать почти свободно, так как оно не проверяется строгими стандартами?",
+        opts: [
+          "«Домашний»",
+          "Вес блюда в граммах",
+          "Цена за порцию"
+        ],
+        ans: 0,
+        exp: "Слова «домашний», «деревенский» и «авторский» это маркетинговые приёмы, а не строгие стандарты качества."
+      },
+      {
+        q: "Что означает слово «Dressing» (дрессинг) в описании салата?",
+        opts: [
+          "Украшение тарелки зеленью",
+          "Свежие листья салата",
+          "Обычная заправка или соус для салата"
+        ],
+        ans: 2,
+        exp: "Dressing переводится с английского как «заправка для салата»."
+      },
+      {
+        q: "Что такое «Pulled Pork» (пулд порк)?",
+        opts: [
+          "Сырая свинина с перцем",
+          "Долго тушёная мягкая свинина, разобранная на волокна",
+          "Жареный бекон на гриле"
+        ],
+        ans: 1,
+        exp: "Pulled переводится как «рваная». Мясо долго томят, пока оно не станет распадаться на мягкие волокна."
+      },
+      {
+        q: "Зачем в описании картофеля часто добавляют слова «золотистый», «хрустящий» и «ароматный»?",
+        opts: [
+          "Потому что этого требует закон",
+          "Чтобы включить воображение гостя и усилить аппетит",
+          "Чтобы увеличить вес блюда"
+        ],
+        ans: 1,
+        exp: "Вкусные прилагательные действуют на органы чувств и заставляют человека захотеть блюдо ещё до подачи."
+      }
+    ];
+
+    const letters = ["А", "Б", "В"];
+    let qIdx = 0;
+    let score = 0;
+    let userAnswers = [];
+    const quizBox = document.getElementById("quizBox");
+
+    function renderQuiz() {
+      const stepsHtml = quizData.map((_, i) => {
+        let cls = "step-pill";
+        if (i < userAnswers.length) cls += userAnswers[i] ? " ok" : " bad";
+        else if (i === qIdx) cls += " current";
+        return `<div class="${cls}"></div>`;
+      }).join("");
+
+      if (qIdx >= quizData.length) {
+        let verdict = "Отличный результат! Вас почти невозможно провести красивыми словами в меню.";
+        if (score <= 2) verdict = "Рестораторы легко могут вас запутать! Полистайте словарь ниже, и всё станет понятно.";
+        else if (score <= 4) verdict = "Хороший результат! Вы уже замечаете большинство языковых уловок.";
+
+        const r = 46;
+        const c = 2 * Math.PI * r;
+        const dash = (score / quizData.length) * c;
+
+        quizBox.innerHTML = `
+          <div class="quiz-steps">${stepsHtml}</div>
+          <div class="quiz-result-grid">
+            <div class="score-ring">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="${r}" fill="none" stroke="#e5ddd0" stroke-width="11"></circle>
+                <circle cx="60" cy="60" r="${r}" fill="none" stroke="#15803d" stroke-width="11" stroke-linecap="round" stroke-dasharray="${dash} ${c}"></circle>
+              </svg>
+              <div class="score-center tabular">${score}/${quizData.length}</div>
+            </div>
+            <div style="flex:1; min-width:220px;">
+              <div style="font-size:0.85rem; font-weight:700; color:var(--accent); margin-bottom:4px;">Тест завершён</div>
+              <div class="quiz-q" style="margin-bottom:8px;">Ваш результат: ${score} из ${quizData.length}</div>
+              <p style="color:var(--muted);">${verdict}</p>
+            </div>
+          </div>
+          <div class="quiz-summary">
+            ${quizData.map((item, i) => `
+              <div class="summary-row">
+                <span>${i + 1}. ${item.q}</span>
+                <strong style="color:${userAnswers[i] ? "var(--green)" : "var(--red)"}; white-space:nowrap;">
+                  ${userAnswers[i] ? "Верно" : "Ошибка"}
+                </strong>
+              </div>
+            `).join("")}
+          </div>
+          <button type="button" class="btn btn-primary" id="restartQuiz">Пройти тест ещё раз</button>
+        `;
+
+        document.getElementById("restartQuiz").addEventListener("click", () => {
+          qIdx = 0;
+          score = 0;
+          userAnswers = [];
+          renderQuiz();
+        });
+        return;
+      }
+
+      const item = quizData[qIdx];
+      quizBox.innerHTML = `
+        <div class="quiz-steps">${stepsHtml}</div>
+        <div style="font-size:0.85rem; font-weight:700; color:var(--accent); margin-bottom:6px;" class="tabular">Вопрос ${qIdx + 1} из ${quizData.length}</div>
+        <div class="quiz-q">${item.q}</div>
+        <div class="quiz-opts" id="quizOpts"></div>
+        <div class="quiz-feedback" id="quizFb"></div>
+        <button type="button" class="btn btn-primary" id="nextQ" style="display:none;">
+          ${qIdx === quizData.length - 1 ? "Показать результат" : "Следующий вопрос"}
+        </button>
+      `;
+
+      const optsDiv = document.getElementById("quizOpts");
+      const fb = document.getElementById("quizFb");
+      const nextBtn = document.getElementById("nextQ");
+
+      item.opts.forEach((optText, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt-btn";
+        b.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${optText}</span>`;
+        b.addEventListener("click", () => {
+          const allBtns = optsDiv.querySelectorAll("button");
+          allBtns.forEach(btn => { btn.disabled = true; });
+          const isOk = i === item.ans;
+          userAnswers.push(isOk);
+          if (isOk) {
+            b.classList.add("correct");
+            score++;
+            fb.innerHTML = "<strong>Верно!</strong> " + item.exp;
+          } else {
+            b.classList.add("wrong");
+            allBtns[item.ans].classList.add("correct");
+            fb.innerHTML = "<strong>Не совсем.</strong> " + item.exp;
+          }
+          fb.style.display = "block";
+          nextBtn.style.display = "inline-flex";
+        });
+        optsDiv.appendChild(b);
+      });
+
+      nextBtn.addEventListener("click", () => {
+        qIdx++;
+        renderQuiz();
+      });
+    }
+
+    renderQuiz();
+
+    // 7. Раздел 5: Словарь (12 из HTML + 3 из главы 1.4 DOCX)
+    const dictionary = [
+      { word: "Crispy", lang: "en", langLabel: "Англ.", trans: "[криспи] / хрустящий", desc: "Используется для курицы, картофеля и выпечки, чтобы сразу обещать аппетитный хруст." },
+      { word: "Craft", lang: "en", langLabel: "Англ.", trans: "[крафт] / ремесленный", desc: "Обещает ручную работу и особый рецепт, хотя часто так называют обычные бургеры или лимонад." },
+      { word: "Bowl", lang: "en", langLabel: "Англ.", trans: "[боул] / миска", desc: "Глубокая тарелка, в которой красиво разложены крупа, овощи, мясо или рыба." },
+      { word: "Coleslaw", lang: "en", langLabel: "Англ.", trans: "[коулслоу] / капустный салат", desc: "Простой салат из нашинкованной капусты и моркови с соусом." },
+      { word: "Dressing", lang: "en", langLabel: "Англ.", trans: "[дрессинг] / заправка", desc: "Обычный соус или заправка для салата." },
+      { word: "Pulled", lang: "en", langLabel: "Англ.", trans: "[пулд] / рваное мясо", desc: "Долго тушёное мягкое мясо, разобранное на волокна." },
+      { word: "Brunch", lang: "en", langLabel: "Англ.", trans: "[бранч] / поздний завтрак", desc: "Сочетание слов breakfast и lunch. Плотный приём пищи между завтраком и обедом." },
+      { word: "Topping", lang: "en", langLabel: "Англ.", trans: "[топинг] / добавка сверху", desc: "Сироп, ягоды, орехи или шоколад, которыми поливают десерт." },
+      { word: "Chef's Special", lang: "en", langLabel: "Англ.", trans: "[шефс спешл] / от шефа", desc: "Фирменное блюдо, которое ресторан хочет продать в первую очередь." },
+      { word: "Fresh", lang: "en", langLabel: "Англ.", trans: "[фреш] / свежий", desc: "Свежевыжатый сок или намёк на максимальную свежесть продуктов." },
+      { word: "Medium Rare", lang: "en", langLabel: "Англ.", trans: "[мидиум рэр] / слабая прожарка", desc: "Степень прожарки стейка, при которой мясо внутри остаётся розовым и сочным." },
+      { word: "Combo", lang: "en", langLabel: "Англ.", trans: "[комбо] / набор блюд", desc: "Готовый выгодный набор из нескольких блюд и напитка, записанный одним коротким словом." },
+      { word: "Pancakes", lang: "en", langLabel: "Англ.", trans: "[панкейки] / оладьи", desc: "Оладьи, которые на английском языке звучат в меню более модно и современно." },
+      { word: "Bruschetta", lang: "eu", langLabel: "Итал.", trans: "[брускетта] / итал.", desc: "Поджаренный ломтик хлеба с помидорами, сыром или другой начинкой." },
+      { word: "Тартар", lang: "eu", langLabel: "Франц.", trans: "[тартар] / франц.", desc: "Мелко нарезанное сырое мясо или рыба со специями." }
+    ];
+
+    const dictGrid = document.getElementById("dictGrid");
+    const dictSearch = document.getElementById("dictSearch");
+    const clearDict = document.getElementById("clearDict");
+    const dictCount = document.getElementById("dictCount");
+    let currentDictLang = "all";
+
+    function renderDict() {
+      const q = dictSearch.value.trim().toLowerCase();
+      clearDict.classList.toggle("show", q.length > 0);
+
+      const filtered = dictionary.filter(item => {
+        const matchesLang = currentDictLang === "all" || item.lang === currentDictLang;
+        const matchesQuery = !q ||
+          item.word.toLowerCase().includes(q) ||
+          item.trans.toLowerCase().includes(q) ||
+          item.desc.toLowerCase().includes(q);
+        return matchesLang && matchesQuery;
+      });
+
+      dictCount.textContent = `Показано ${filtered.length} из ${dictionary.length}`;
+      dictGrid.innerHTML = filtered.length
+        ? filtered.map(item => `
+            <article class="dict-item">
+              <div class="dict-head">
+                <span class="dict-word">${item.word}</span>
+                <span class="dict-lang">${item.langLabel}</span>
+              </div>
+              <div class="dict-trans">${item.trans}</div>
+              <div class="dict-desc">${item.desc}</div>
+            </article>
+          `).join("")
+        : '<p style="color:var(--muted);">Ничего не найдено. Попробуйте изменить запрос или фильтр.</p>';
+    }
+
+    dictSearch.addEventListener("input", renderDict);
+    clearDict.addEventListener("click", () => {
+      dictSearch.value = "";
+      dictSearch.focus();
+      renderDict();
+    });
+
+    document.querySelectorAll("#dictFilters .filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentDictLang = btn.dataset.lang;
+        document.querySelectorAll("#dictFilters .filter-btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderDict();
+      });
+    });
+
+    renderDict();
+  </script>
+</body>
+</html>
