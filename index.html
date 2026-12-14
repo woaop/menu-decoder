@@ -55,7 +55,11 @@
       background-size: 24px 24px;
       color: var(--text);
       line-height: 1.6;
-      overflow-x: hidden;
+      overflow-x: clip;
+    }
+
+    html {
+      overflow-x: clip;
     }
 
     .tabular {
@@ -475,7 +479,7 @@
     /* Раздел 1: 5 языковых приёмов */
     .tricks-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
       gap: 16px;
     }
 
@@ -594,7 +598,7 @@
 
     .dish-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
       gap: 18px;
     }
 
@@ -711,7 +715,7 @@
     /* Раздел 3: Статистика и интерактивные графики */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
       gap: 16px;
       margin-bottom: 22px;
     }
@@ -763,13 +767,23 @@
       border-radius: var(--radius);
       padding: 22px;
       box-shadow: var(--shadow-sm);
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .hero > *,
+    .charts-layout > *,
+    .donut-wrap > * {
+      min-width: 0;
     }
 
     /* Вкладки (Tabs) по правилам modern-web-guidance */
     .tablist {
       display: flex;
       gap: 6px;
+      max-width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       border-bottom: 1px solid var(--border);
       padding-bottom: 2px;
       margin-bottom: 18px;
@@ -922,6 +936,8 @@
       font-size: 0.88rem;
       color: var(--text);
       font-weight: 600;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .dot {
@@ -961,10 +977,17 @@
     .bar-top {
       display: flex;
       justify-content: space-between;
-      gap: 10px;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px 10px;
       font-size: 0.9rem;
       font-weight: 700;
       margin-bottom: 8px;
+    }
+
+    .bar-top span:first-child {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .bar-track {
@@ -1209,8 +1232,21 @@
 
     .dict-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
       gap: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .container {
+        padding: 20px 14px 56px;
+      }
+      .panel {
+        padding: 16px;
+      }
+      .donut-stage {
+        width: 180px;
+        height: 180px;
+      }
     }
 
     .dict-item {
